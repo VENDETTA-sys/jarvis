@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JARVIS">
+<title>JARVIS</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: radial-gradient(circle at 50% 30%, #031a2b 0%, #000 70%);
+    color: #00e5ff;
+    font-family: 'Courier New', monospace;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+  }
+  /* Lignes de scan holographiques */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0,229,255,0.04) 0px, rgba(0,229,255,0.04) 1px, transparent 1px, transparent 3px);
+    pointer-events: none;
+    animation: flicker 4s infinite;
+  }
+  @keyframes flicker { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
+  .titre {
+    margin-top: 24px;
+    letter-spacing: 8px;
+    font-size: 14px;
+    opacity: 0.8;
+    text-shadow: 0 0 10px #00e5ff;
+  }
+
+  .signature { margin-top: 6px; font-size: 11px; letter-spacing: 4px; opacity: 0.6; text-shadow: 0 0 8px #00e5ff; } .salut { margin-top: 14px; font-size: 14px; text-align: center; opacity: 0.85; min-height: 20px; letter-spacing: 1px; } /* Reacteur central */
+  .reacteur {
+    position: relative;
+    width: 240px; height: 240px;
+    margin: 28px 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .anneau {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    box-shadow: 0 0 20px rgba(0,229,255,0.5), inset 0 0 20px rgba(0,229,255,0.3);
+  }
+  .a1 { width: 240px; height: 240px; border-top-color: #00e5ff; border-bottom-color: #00e5ff; animation: tourne 8s linear infinite; }
+  .a2 { width: 190px; height: 190px; border-left-color: #00e5ff; border-right-color: #00e5ff; animation: tourne 5s linear infinite reverse; }
+  .a3 { width: 140px; height: 140px; border-top-color: #7df9ff; animation: tourne 3s linear infinite; }
+  @keyframes tourne { to { transform: rotate(360deg); } }
+
+  .coeur {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #e0ffff 0%, #00e5ff 40%, transparent 70%);
+    box-shadow: 0 0 40px #00e5ff, 0 0 80px #00e5ff;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:0.9} 50%{transform:scale(1.15);opacity:1} }
+
+  /* Horloge */
+  #heure {
+    font-size: 56px;
+    font-weight: bold;
+    text-shadow: 0 0 15px #00e5ff, 0 0 30px #00e5ff;
+    letter-spacing: 4px;
+  }
+  #date {
+    margin-top: 6px;
+    font-size: 15px;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+  }
+
+  /* Panneaux en verre holographique */
+  .panneaux {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    max-width: 420px;
+    margin-top: 28px;
+  }
+  .panneau {
+    background: rgba(0,229,255,0.07);
+    border: 1px solid rgba(0,229,255,0.4);
+    border-radius: 14px;
+    padding: 14px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 0 18px rgba(0,229,255,0.2), inset 0 0 12px rgba(0,229,255,0.08);
+  }
+  .panneau h3 { font-size: 11px; letter-spacing: 3px; opacity: 0.7; margin-bottom: 8px; }
+  .panneau p { font-size: 18px; text-shadow: 0 0 8px #00e5ff; }
+
+  .statut {
+    position: fixed;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    font-size: 11px;
+    letter-spacing: 3px;
+    opacity: 0.6;
+    animation: clignote 2s infinite;
+  }
+  @keyframes clignote { 0%,100%{opacity:0.3} 50%{opacity:0.8} }
+</style>
+</head>
+<body>
+
+  <div class="titre">J.A.R.V.I.S</div> <div class="signature">by Vendetta</div>
+
+  <div class="reacteur">
+    <div class="anneau a1"></div>
+    <div class="anneau a2"></div>
+    <div class="anneau a3"></div>
+    <div class="coeur"></div>
+  </div>
+
+  <div id="heure">--:--</div>
+  <div id="date">chargement</div> <div class="salut" id="salut"></div>
+
+  <div class="panneaux">
+    <div class="panneau"><h3>SYSTÈME</h3><p>EN LIGNE</p></div>
+    <div class="panneau"><h3>ÉNERGIE</h3><p>100 %</p></div>
+    <div class="panneau"><h3>MAILS</h3><p>bientôt</p></div>
+    <div class="panneau"><h3>MÉTÉO</h3><p>bientôt</p></div>
+  </div>
+
+  <div class="statut">EN ATTENTE DE VOS ORDRES</div>
+
+<script>
+  function majHorloge() {
+    const maintenant = new Date();
+    document.getElementById('heure').textContent =
+      maintenant.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('date').textContent =
+      maintenant.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  majHorloge();
+  setInterval(majHorloge, 1000); function salutation() { const h = new Date().getHours(); const moment = (h < 5 || h >= 18) ? 'Bonsoir' : 'Bonjour'; document.getElementById('salut').textContent = moment + ', Sir. Tous les systèmes sont en ligne.'; } salutation();
+</script>
+</body>
+</html>
