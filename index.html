@@ -1,150 +1,217 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang='fr'>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="JARVIS">
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'>
+<meta name='apple-mobile-web-app-title' content='JARVIS'>
 <title>JARVIS</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: radial-gradient(circle at 50% 30%, #031a2b 0%, #000 70%);
-    color: #00e5ff;
-    font-family: 'Courier New', monospace;
-    min-height: 100vh;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
-  }
-  /* Lignes de scan holographiques */
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background: repeating-linear-gradient(0deg, rgba(0,229,255,0.04) 0px, rgba(0,229,255,0.04) 1px, transparent 1px, transparent 3px);
-    pointer-events: none;
-    animation: flicker 4s infinite;
-  }
-  @keyframes flicker { 0%,100%{opacity:1} 50%{opacity:0.7} }
+  body { background: radial-gradient(circle at 50% 30%, #031a2b 0%, #000 70%); color: #00e5ff; font-family: 'Courier New', monospace; min-height: 100vh; overflow-x: hidden; display: flex; flex-direction: column; align-items: center; padding: env(safe-area-inset-top) 16px calc(110px + env(safe-area-inset-bottom)); }
+  body::before { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,229,255,0.04) 0px, rgba(0,229,255,0.04) 1px, transparent 1px, transparent 3px); pointer-events: none; animation: flicker 4s infinite; }
+  @keyframes flicker { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
 
-  .titre {
-    margin-top: 24px;
-    letter-spacing: 8px;
-    font-size: 14px;
-    opacity: 0.8;
-    text-shadow: 0 0 10px #00e5ff;
-  }
+  .titre { margin-top: 24px; letter-spacing: 8px; font-size: 14px; opacity: 0.8; text-shadow: 0 0 10px #00e5ff; }
+  .signature { margin-top: 6px; font-size: 11px; letter-spacing: 4px; opacity: 0.6; text-shadow: 0 0 8px #00e5ff; }
 
-  .signature { margin-top: 6px; font-size: 11px; letter-spacing: 4px; opacity: 0.6; text-shadow: 0 0 8px #00e5ff; } .salut { margin-top: 14px; font-size: 14px; text-align: center; opacity: 0.85; min-height: 20px; letter-spacing: 1px; } /* Reacteur central */
-  .reacteur {
-    position: relative;
-    width: 240px; height: 240px;
-    margin: 28px 0;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .anneau {
-    position: absolute;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    box-shadow: 0 0 20px rgba(0,229,255,0.5), inset 0 0 20px rgba(0,229,255,0.3);
-  }
-  .a1 { width: 240px; height: 240px; border-top-color: #00e5ff; border-bottom-color: #00e5ff; animation: tourne 8s linear infinite; }
-  .a2 { width: 190px; height: 190px; border-left-color: #00e5ff; border-right-color: #00e5ff; animation: tourne 5s linear infinite reverse; }
-  .a3 { width: 140px; height: 140px; border-top-color: #7df9ff; animation: tourne 3s linear infinite; }
+  /* Réacteur central (touche-le pour parler à Jarvis) */
+  .reacteur { position: relative; width: 200px; height: 200px; margin: 20px 0; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .anneau { position: absolute; border-radius: 50%; border: 2px solid transparent; box-shadow: 0 0 20px rgba(0,229,255,0.5), inset 0 0 20px rgba(0,229,255,0.3); }
+  .a1 { width: 200px; height: 200px; border-top-color: #00e5ff; border-bottom-color: #00e5ff; animation: tourne 8s linear infinite; }
+  .a2 { width: 160px; height: 160px; border-left-color: #00e5ff; border-right-color: #00e5ff; animation: tourne 5s linear infinite reverse; }
+  .a3 { width: 120px; height: 120px; border-top-color: #7df9ff; animation: tourne 3s linear infinite; }
   @keyframes tourne { to { transform: rotate(360deg); } }
+  .coeur { width: 66px; height: 66px; border-radius: 50%; background: radial-gradient(circle, #e0ffff 0%, #00e5ff 40%, transparent 70%); box-shadow: 0 0 40px #00e5ff, 0 0 80px #00e5ff; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.15); opacity: 1; } }
 
-  .coeur {
-    width: 80px; height: 80px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #e0ffff 0%, #00e5ff 40%, transparent 70%);
-    box-shadow: 0 0 40px #00e5ff, 0 0 80px #00e5ff;
-    animation: pulse 2s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%,100%{transform:scale(1);opacity:0.9} 50%{transform:scale(1.15);opacity:1} }
+  /* Quand Jarvis parle : tout s'accélère */
+  .parle .a1 { animation-duration: 2s; }
+  .parle .a2 { animation-duration: 1.5s; }
+  .parle .a3 { animation-duration: 1s; }
+  .parle .coeur { animation-duration: 0.5s; }
+  /* Quand Jarvis écoute : le coeur devient très clair */
+  .ecoute .coeur { background: radial-gradient(circle, #ffffff 0%, #7df9ff 45%, transparent 70%); animation-duration: 0.8s; }
+  .ecoute .anneau { box-shadow: 0 0 35px rgba(125,249,255,0.9), inset 0 0 25px rgba(125,249,255,0.5); }
 
-  /* Horloge */
-  #heure {
-    font-size: 56px;
-    font-weight: bold;
-    text-shadow: 0 0 15px #00e5ff, 0 0 30px #00e5ff;
-    letter-spacing: 4px;
-  }
-  #date {
-    margin-top: 6px;
-    font-size: 15px;
-    opacity: 0.8;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-  }
+  #heure { font-size: 48px; font-weight: bold; text-shadow: 0 0 15px #00e5ff, 0 0 30px #00e5ff; letter-spacing: 4px; }
+  #date { margin-top: 6px; font-size: 15px; opacity: 0.8; text-transform: uppercase; letter-spacing: 3px; }
+  .salut { margin-top: 14px; font-size: 14px; text-align: center; opacity: 0.9; min-height: 42px; letter-spacing: 1px; padding: 0 8px; }
 
-  /* Panneaux en verre holographique */
-  .panneaux {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    width: 100%;
-    max-width: 420px;
-    margin-top: 28px;
-  }
-  .panneau {
-    background: rgba(0,229,255,0.07);
-    border: 1px solid rgba(0,229,255,0.4);
-    border-radius: 14px;
-    padding: 14px;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 0 18px rgba(0,229,255,0.2), inset 0 0 12px rgba(0,229,255,0.08);
-  }
+  .panneaux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 420px; margin-top: 18px; }
+  .panneau { background: rgba(0,229,255,0.07); border: 1px solid rgba(0,229,255,0.4); border-radius: 14px; padding: 14px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 0 18px rgba(0,229,255,0.2), inset 0 0 12px rgba(0,229,255,0.08); }
   .panneau h3 { font-size: 11px; letter-spacing: 3px; opacity: 0.7; margin-bottom: 8px; }
   .panneau p { font-size: 18px; text-shadow: 0 0 8px #00e5ff; }
 
-  .statut {
-    position: fixed;
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    font-size: 11px;
-    letter-spacing: 3px;
-    opacity: 0.6;
-    animation: clignote 2s infinite;
-  }
-  @keyframes clignote { 0%,100%{opacity:0.3} 50%{opacity:0.8} }
+  /* Barre pour écrire à Jarvis */
+  .barre { position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 452px; margin: 0 auto; padding: 0 16px; display: flex; gap: 8px; z-index: 5; }
+  .barre input { flex: 1; min-width: 0; background: rgba(0,229,255,0.07); border: 1px solid rgba(0,229,255,0.4); border-radius: 12px; padding: 12px 14px; color: #00e5ff; font-family: inherit; font-size: 16px; outline: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .barre input::placeholder { color: rgba(0,229,255,0.45); }
+  .barre button { width: 50px; background: rgba(0,229,255,0.12); border: 1px solid rgba(0,229,255,0.5); border-radius: 12px; color: #00e5ff; font-size: 18px; box-shadow: 0 0 12px rgba(0,229,255,0.3); }
+
+  /* Écran de démarrage (obligatoire pour que l'iPhone autorise le son) */
+  #demarrer { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; }
+  #demarrer button { font-family: inherit; color: #00e5ff; background: rgba(0,229,255,0.1); border: 1px solid #00e5ff; border-radius: 14px; padding: 18px 30px; font-size: 16px; letter-spacing: 4px; box-shadow: 0 0 25px rgba(0,229,255,0.5); }
 </style>
 </head>
 <body>
 
-  <div class="titre">J.A.R.V.I.S</div> <div class="signature">by Vendetta</div>
+  <div id='demarrer'><button id='boutonDemarrer'>ACTIVER JARVIS</button></div>
 
-  <div class="reacteur">
-    <div class="anneau a1"></div>
-    <div class="anneau a2"></div>
-    <div class="anneau a3"></div>
-    <div class="coeur"></div>
+  <div class='titre'>J.A.R.V.I.S</div>
+  <div class='signature'>by Vendetta</div>
+
+  <div class='reacteur' id='reacteur'>
+    <div class='anneau a1'></div>
+    <div class='anneau a2'></div>
+    <div class='anneau a3'></div>
+    <div class='coeur'></div>
   </div>
 
-  <div id="heure">--:--</div>
-  <div id="date">chargement</div> <div class="salut" id="salut"></div>
+  <div id='heure'>--:--</div>
+  <div id='date'>chargement</div>
+  <div class='salut' id='salut'></div>
 
-  <div class="panneaux">
-    <div class="panneau"><h3>SYSTÈME</h3><p>EN LIGNE</p></div>
-    <div class="panneau"><h3>ÉNERGIE</h3><p>100 %</p></div>
-    <div class="panneau"><h3>MAILS</h3><p>bientôt</p></div>
-    <div class="panneau"><h3>MÉTÉO</h3><p>bientôt</p></div>
+  <div class='panneaux'>
+    <div class='panneau'><h3>SYSTÈME</h3><p>EN LIGNE</p></div>
+    <div class='panneau'><h3>ÉNERGIE</h3><p>100 %</p></div>
+    <div class='panneau'><h3>MAILS</h3><p>bientôt</p></div>
+    <div class='panneau'><h3>MÉTÉO</h3><p>bientôt</p></div>
   </div>
 
-  <div class="statut">EN ATTENTE DE VOS ORDRES</div>
+  <div class='barre'>
+    <input id='champ' type='text' placeholder='Écris, ou touche le réacteur' autocomplete='off' autocorrect='off' autocapitalize='off'>
+    <button id='envoyer'>➤</button>
+  </div>
 
 <script>
+  // ---------- Horloge ----------
   function majHorloge() {
     const maintenant = new Date();
-    document.getElementById('heure').textContent =
-      maintenant.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    document.getElementById('date').textContent =
-      maintenant.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    document.getElementById('heure').textContent = maintenant.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('date').textContent = maintenant.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   }
   majHorloge();
-  setInterval(majHorloge, 1000); function salutation() { const h = new Date().getHours(); const moment = (h < 5 || h >= 18) ? 'Bonsoir' : 'Bonjour'; document.getElementById('salut').textContent = moment + ', Sir. Tous les systèmes sont en ligne.'; } salutation();
+  setInterval(majHorloge, 1000);
+
+  // ---------- Éléments de la page ----------
+  const corps = document.body;
+  const reponse = document.getElementById('salut');
+  const champ = document.getElementById('champ');
+
+  // ---------- La voix de Jarvis (français) ----------
+  let voixFr = null;
+  function choisirVoix() {
+    const voix = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('fr'));
+    voixFr = voix.find(v => /thomas|nicolas|paul|henri/i.test(v.name)) || voix.find(v => v.lang === 'fr-FR') || voix[0] || null;
+  }
+  if ('speechSynthesis' in window) {
+    choisirVoix();
+    window.speechSynthesis.onvoiceschanged = choisirVoix;
+  }
+
+  function parler(texte) {
+    reponse.textContent = texte;
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const p = new SpeechSynthesisUtterance(texte);
+    p.lang = 'fr-FR';
+    if (voixFr) p.voice = voixFr;
+    p.rate = 0.95;
+    p.pitch = 0.8;
+    p.onstart = () => corps.classList.add('parle');
+    p.onend = () => corps.classList.remove('parle');
+    p.onerror = () => corps.classList.remove('parle');
+    window.speechSynthesis.speak(p);
+  }
+
+  // ---------- Le petit cerveau (étape 3 : un vrai cerveau) ----------
+  function salutation() {
+    const h = new Date().getHours();
+    return ((h < 5 || h >= 18) ? `Bonsoir` : `Bonjour`) + `, Sir. Tous les systèmes sont en ligne.`;
+  }
+
+  function normaliser(t) {
+    return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  const blagues = [
+    `Pourquoi les plongeurs plongent-ils toujours en arrière, Sir ? Parce que sinon ils tombent dans le bateau.`,
+    `Pourquoi les poissons détestent-ils l'ordinateur, Sir ? À cause du net.`,
+    `Que dit un hologramme à un autre hologramme, Sir ? Rien, il est trop occupé à briller.`
+  ];
+
+  function repondre(texte) {
+    const t = normaliser(texte);
+    const a = (...mots) => mots.some(m => t.includes(m));
+    const now = new Date();
+    if (a('merci')) return `À votre service, Sir.`;
+    if (a('bonjour', 'salut', 'bonsoir', 'coucou', 'hello')) return salutation();
+    if (a('ca va', 'comment vas', 'comment allez')) return `Tous mes systèmes fonctionnent parfaitement, Sir. Et vous ?`;
+    if (a('qui es-tu', 'qui es tu', 'tu es qui', 'ton nom', 'appelles')) return `Je suis Jarvis, votre assistant personnel, Sir. Créé par Vendetta.`;
+    if (a('heure')) {
+      const h = now.getHours();
+      const m = now.getMinutes();
+      return `Il est ${h} heure${h > 1 ? 's' : ''}${m ? ' ' + m : ''}, Sir.`;
+    }
+    if (a('date', 'quel jour', 'on est quel')) return `Nous sommes le ${now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, Sir.`;
+    if (a('blague', 'drole', 'rire')) return blagues[Math.floor(Math.random() * blagues.length)];
+    if (a('mail', 'courrier')) return `La connexion à vos mails arrive à l'étape suivante, Sir.`;
+    if (a('meteo')) return `La météo arrive bientôt, Sir.`;
+    return `Je n'ai pas encore compris, Sir. Mon cerveau arrive à l'étape suivante.`;
+  }
+
+  function traiter(texte) {
+    texte = texte.trim();
+    if (!texte) return;
+    champ.value = '';
+    parler(repondre(texte));
+  }
+
+  // ---------- Le micro (marche dans Safari) ----------
+  const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let ecoute = false;
+  function ecouter() {
+    if (!Reco) {
+      parler(`Je ne peux pas vous écouter ici, Sir. Écrivez-moi, ou utilisez le micro de votre clavier.`);
+      return;
+    }
+    if (ecoute) return;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    const reco = new Reco();
+    reco.lang = 'fr-FR';
+    reco.interimResults = false;
+    reco.continuous = false;
+    reco.onstart = () => {
+      ecoute = true;
+      corps.classList.add('ecoute');
+      reponse.textContent = `Je vous écoute, Sir...`;
+    };
+    reco.onresult = (e) => traiter(e.results[0][0].transcript);
+    reco.onerror = (e) => {
+      if (e.error === 'no-speech') {
+        reponse.textContent = `Je n'ai rien entendu, Sir.`;
+      } else {
+        parler(`Le micro ne répond pas, Sir. Écrivez-moi, ou utilisez le micro de votre clavier.`);
+      }
+    };
+    reco.onend = () => {
+      ecoute = false;
+      corps.classList.remove('ecoute');
+    };
+    try { reco.start(); } catch (err) { ecoute = false; }
+  }
+
+  // ---------- Boutons ----------
+  reponse.textContent = salutation();
+  document.getElementById('boutonDemarrer').addEventListener('click', () => {
+    document.getElementById('demarrer').style.display = 'none';
+    parler(salutation());
+  });
+  document.getElementById('reacteur').addEventListener('click', ecouter);
+  document.getElementById('envoyer').addEventListener('click', () => traiter(champ.value));
+  champ.addEventListener('keydown', (e) => { if (e.key === 'Enter') traiter(champ.value); });
 </script>
 </body>
 </html>
