@@ -16,7 +16,6 @@
   .titre { margin-top: 24px; letter-spacing: 8px; font-size: 14px; opacity: 0.8; text-shadow: 0 0 10px #00e5ff; }
   .signature { margin-top: 6px; font-size: 11px; letter-spacing: 4px; opacity: 0.6; text-shadow: 0 0 8px #00e5ff; }
 
-  /* Réacteur central (touche-le pour parler à Jarvis) */
   .reacteur { position: relative; width: 200px; height: 200px; margin: 20px 0; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .anneau { position: absolute; border-radius: 50%; border: 2px solid transparent; box-shadow: 0 0 20px rgba(0,229,255,0.5), inset 0 0 20px rgba(0,229,255,0.3); }
   .a1 { width: 200px; height: 200px; border-top-color: #00e5ff; border-bottom-color: #00e5ff; animation: tourne 8s linear infinite; }
@@ -26,12 +25,16 @@
   .coeur { width: 66px; height: 66px; border-radius: 50%; background: radial-gradient(circle, #e0ffff 0%, #00e5ff 40%, transparent 70%); box-shadow: 0 0 40px #00e5ff, 0 0 80px #00e5ff; animation: pulse 2s ease-in-out infinite; }
   @keyframes pulse { 0%,100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.15); opacity: 1; } }
 
-  /* Quand Jarvis parle : tout s'accélère */
+  /* Jarvis parle : tout s'accélère */
   .parle .a1 { animation-duration: 2s; }
   .parle .a2 { animation-duration: 1.5s; }
   .parle .a3 { animation-duration: 1s; }
   .parle .coeur { animation-duration: 0.5s; }
-  /* Quand Jarvis écoute : le coeur devient très clair */
+  /* Jarvis réfléchit */
+  .reflechit .a1 { animation-duration: 3s; }
+  .reflechit .a2 { animation-duration: 1.2s; }
+  .reflechit .coeur { animation-duration: 0.9s; }
+  /* Jarvis écoute : le coeur devient très clair */
   .ecoute .coeur { background: radial-gradient(circle, #ffffff 0%, #7df9ff 45%, transparent 70%); animation-duration: 0.8s; }
   .ecoute .anneau { box-shadow: 0 0 35px rgba(125,249,255,0.9), inset 0 0 25px rgba(125,249,255,0.5); }
 
@@ -44,13 +47,11 @@
   .panneau h3 { font-size: 11px; letter-spacing: 3px; opacity: 0.7; margin-bottom: 8px; }
   .panneau p { font-size: 18px; text-shadow: 0 0 8px #00e5ff; }
 
-  /* Barre pour écrire à Jarvis */
   .barre { position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 452px; margin: 0 auto; padding: 0 16px; display: flex; gap: 8px; z-index: 5; }
   .barre input { flex: 1; min-width: 0; background: rgba(0,229,255,0.07); border: 1px solid rgba(0,229,255,0.4); border-radius: 12px; padding: 12px 14px; color: #00e5ff; font-family: inherit; font-size: 16px; outline: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .barre input::placeholder { color: rgba(0,229,255,0.45); }
   .barre button { width: 50px; background: rgba(0,229,255,0.12); border: 1px solid rgba(0,229,255,0.5); border-radius: 12px; color: #00e5ff; font-size: 18px; box-shadow: 0 0 12px rgba(0,229,255,0.3); }
 
-  /* Écran de démarrage (obligatoire pour que l'iPhone autorise le son) */
   #demarrer { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; }
   #demarrer button { font-family: inherit; color: #00e5ff; background: rgba(0,229,255,0.1); border: 1px solid #00e5ff; border-radius: 14px; padding: 18px 30px; font-size: 16px; letter-spacing: 4px; box-shadow: 0 0 25px rgba(0,229,255,0.5); }
 </style>
@@ -86,6 +87,9 @@
   </div>
 
 <script>
+  // ---------- RÉGLAGE ----------
+  const MODELE = 'gemini-3.5-flash-lite';
+
   // ---------- Horloge ----------
   function majHorloge() {
     const maintenant = new Date();
@@ -95,12 +99,25 @@
   majHorloge();
   setInterval(majHorloge, 1000);
 
-  // ---------- Éléments de la page ----------
   const corps = document.body;
   const reponse = document.getElementById('salut');
   const champ = document.getElementById('champ');
 
-  // ---------- La voix de Jarvis (français) ----------
+  // ---------- La clé Gemini (gardée sur ton iPhone, jamais dans le code) ----------
+  function obtenirCle() {
+    let cle = null;
+    try { cle = localStorage.getItem('cleGemini'); } catch (e) {}
+    if (!cle) {
+      cle = prompt(`Colle ta clé Gemini (elle reste sur ton iPhone) :`);
+      if (cle) {
+        cle = cle.trim();
+        try { localStorage.setItem('cleGemini', cle); } catch (e) {}
+      }
+    }
+    return cle || null;
+  }
+
+  // ---------- La voix de Jarvis ----------
   let voixFr = null;
   function choisirVoix() {
     const voix = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('fr'));
@@ -126,81 +143,179 @@
     window.speechSynthesis.speak(p);
   }
 
-  // ---------- Le petit cerveau (étape 3 : un vrai cerveau) ----------
   function salutation() {
     const h = new Date().getHours();
     return ((h < 5 || h >= 18) ? `Bonsoir` : `Bonjour`) + `, Sir. Tous les systèmes sont en ligne.`;
   }
 
-  function normaliser(t) {
-    return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  // ---------- Outils pour envoyer ta voix à Gemini ----------
+  function enBase64(blob) {
+    return new Promise((ok, ko) => {
+      const lecteur = new FileReader();
+      lecteur.onload = () => ok(lecteur.result.split(',')[1]);
+      lecteur.onerror = ko;
+      lecteur.readAsDataURL(blob);
+    });
   }
 
-  const blagues = [
-    `Pourquoi les plongeurs plongent-ils toujours en arrière, Sir ? Parce que sinon ils tombent dans le bateau.`,
-    `Pourquoi les poissons détestent-ils l'ordinateur, Sir ? À cause du net.`,
-    `Que dit un hologramme à un autre hologramme, Sir ? Rien, il est trop occupé à briller.`
-  ];
-
-  function repondre(texte) {
-    const t = normaliser(texte);
-    const a = (...mots) => mots.some(m => t.includes(m));
-    const now = new Date();
-    if (a('merci')) return `À votre service, Sir.`;
-    if (a('bonjour', 'salut', 'bonsoir', 'coucou', 'hello')) return salutation();
-    if (a('ca va', 'comment vas', 'comment allez')) return `Tous mes systèmes fonctionnent parfaitement, Sir. Et vous ?`;
-    if (a('qui es-tu', 'qui es tu', 'tu es qui', 'ton nom', 'appelles')) return `Je suis Jarvis, votre assistant personnel, Sir. Créé par Vendetta.`;
-    if (a('heure')) {
-      const h = now.getHours();
-      const m = now.getMinutes();
-      return `Il est ${h} heure${h > 1 ? 's' : ''}${m ? ' ' + m : ''}, Sir.`;
+  // Transforme l'enregistrement de l'iPhone en fichier WAV (format compris par Gemini)
+  async function versWav(blob) {
+    const brut = await blob.arrayBuffer();
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const audio = await ctx.decodeAudioData(brut);
+    ctx.close();
+    const taux = 16000;
+    const Hors = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const hors = new Hors(1, Math.ceil(audio.duration * taux), taux);
+    const source = hors.createBufferSource();
+    source.buffer = audio;
+    source.connect(hors.destination);
+    source.start();
+    const rendu = await hors.startRendering();
+    const pcm = rendu.getChannelData(0);
+    const wav = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+    const ecrire = (pos, texte) => { for (let i = 0; i < texte.length; i++) wav.setUint8(pos + i, texte.charCodeAt(i)); };
+    ecrire(0, 'RIFF');
+    wav.setUint32(4, 36 + pcm.length * 2, true);
+    ecrire(8, 'WAVE');
+    ecrire(12, 'fmt ');
+    wav.setUint32(16, 16, true);
+    wav.setUint16(20, 1, true);
+    wav.setUint16(22, 1, true);
+    wav.setUint32(24, taux, true);
+    wav.setUint32(28, taux * 2, true);
+    wav.setUint16(32, 2, true);
+    wav.setUint16(34, 16, true);
+    ecrire(36, 'data');
+    wav.setUint32(40, pcm.length * 2, true);
+    for (let i = 0; i < pcm.length; i++) {
+      const v = Math.max(-1, Math.min(1, pcm[i]));
+      wav.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true);
     }
-    if (a('date', 'quel jour', 'on est quel')) return `Nous sommes le ${now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, Sir.`;
-    if (a('blague', 'drole', 'rire')) return blagues[Math.floor(Math.random() * blagues.length)];
-    if (a('mail', 'courrier')) return `La connexion à vos mails arrive à l'étape suivante, Sir.`;
-    if (a('meteo')) return `La météo arrive bientôt, Sir.`;
-    return `Je n'ai pas encore compris, Sir. Mon cerveau arrive à l'étape suivante.`;
+    return new Blob([wav], { type: 'audio/wav' });
   }
 
-  function traiter(texte) {
-    texte = texte.trim();
-    if (!texte) return;
-    champ.value = '';
-    parler(repondre(texte));
+  // ---------- Le cerveau (Gemini) ----------
+  let historique = [];
+
+  async function demanderAuCerveau(texte, audioBase64) {
+    const cle = obtenirCle();
+    if (!cle) return { reponse: `Il me faut votre clé Gemini pour réfléchir, Sir.` };
+    const maintenant = new Date().toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' });
+    const consigne = `Tu es J.A.R.V.I.S., l'assistant personnel holographique de l'utilisateur, créé par Vendetta. Tu parles uniquement français et tu l'appelles toujours « Sir ». Tu réponds en une à trois phrases courtes, sans liste, sans markdown, sans émojis, avec un ton élégant et un peu d'humour britannique, comme dans Iron Man. Date et heure actuelles : ${maintenant}. Réponds uniquement avec un objet JSON ayant deux champs : transcription (ce que dit ou écrit l'utilisateur, mot pour mot) et reponse (ta réponse parlée).`;
+    const message = audioBase64
+      ? [{ inlineData: { mimeType: 'audio/wav', data: audioBase64 } }, { text: `Voici mon message vocal.` }]
+      : [{ text: texte }];
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODELE + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cle },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: consigne }] },
+          contents: [...historique, { role: 'user', parts: message }],
+          generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 800 }
+        })
+      });
+      const donnees = await r.json();
+      if (donnees.error) {
+        const msg = donnees.error.message || '';
+        if (msg.toLowerCase().includes('api key')) {
+          try { localStorage.removeItem('cleGemini'); } catch (e) {}
+          return { reponse: `Votre clé Gemini est refusée, Sir. Je vous la redemanderai.` };
+        }
+        throw new Error(msg);
+      }
+      const brut = donnees.candidates[0].content.parts.map(p => p.text || '').join('');
+      let transcription = texte || '';
+      let rep = brut;
+      try {
+        const j = JSON.parse(brut);
+        transcription = j.transcription || transcription;
+        rep = j.reponse || brut;
+      } catch (e) {}
+      rep = rep.replace(/[*#_]/g, '').trim();
+      if (!rep) throw new Error('réponse vide');
+      historique.push({ role: 'user', parts: [{ text: transcription || '(message vocal)' }] });
+      historique.push({ role: 'model', parts: [{ text: rep }] });
+      historique = historique.slice(-8);
+      return { reponse: rep };
+    } catch (e) {
+      return { reponse: `Je n'arrive pas à joindre mon cerveau, Sir.`, detail: String(e.message || e).slice(0, 150) };
+    }
   }
 
-  // ---------- Le micro (marche dans Safari) ----------
-  const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let ecoute = false;
-  function ecouter() {
-    if (!Reco) {
-      parler(`Je ne peux pas vous écouter ici, Sir. Écrivez-moi, ou utilisez le micro de votre clavier.`);
+  async function traiter(texte, audioBase64) {
+    if (!audioBase64) {
+      texte = (texte || '').trim();
+      if (!texte) return;
+      champ.value = '';
+    }
+    corps.classList.add('reflechit');
+    reponse.textContent = `Je réfléchis, Sir...`;
+    const res = await demanderAuCerveau(texte, audioBase64);
+    corps.classList.remove('reflechit');
+    parler(res.reponse);
+    if (res.detail) reponse.textContent = res.reponse + ' [' + res.detail + ']';
+  }
+
+  // ---------- Le micro (enregistre puis envoie à Gemini) ----------
+  let enregistreur = null;
+  let morceaux = [];
+  let flux = null;
+  let enregistre = false;
+  let minuteur = null;
+
+  async function basculerMicro() {
+    if (enregistre) { arreterEnregistrement(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      parler(`Le micro n'est pas disponible ici, Sir. Écrivez-moi.`);
       return;
     }
-    if (ecoute) return;
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    const reco = new Reco();
-    reco.lang = 'fr-FR';
-    reco.interimResults = false;
-    reco.continuous = false;
-    reco.onstart = () => {
-      ecoute = true;
+    try {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      flux = await navigator.mediaDevices.getUserMedia({ audio: true });
+      enregistreur = new MediaRecorder(flux);
+      morceaux = [];
+      enregistreur.ondataavailable = (e) => { if (e.data.size > 0) morceaux.push(e.data); };
+      enregistreur.onstop = envoyerVoix;
+      enregistreur.start();
+      enregistre = true;
       corps.classList.add('ecoute');
-      reponse.textContent = `Je vous écoute, Sir...`;
-    };
-    reco.onresult = (e) => traiter(e.results[0][0].transcript);
-    reco.onerror = (e) => {
-      if (e.error === 'no-speech') {
-        reponse.textContent = `Je n'ai rien entendu, Sir.`;
-      } else {
-        parler(`Le micro ne répond pas, Sir. Écrivez-moi, ou utilisez le micro de votre clavier.`);
-      }
-    };
-    reco.onend = () => {
-      ecoute = false;
-      corps.classList.remove('ecoute');
-    };
-    try { reco.start(); } catch (err) { ecoute = false; }
+      reponse.textContent = `Je vous écoute, Sir... Touchez à nouveau le réacteur pour envoyer.`;
+      minuteur = setTimeout(arreterEnregistrement, 20000);
+    } catch (e) {
+      parler(`Je n'ai pas accès au micro, Sir. Vérifiez l'autorisation, ou écrivez-moi.`);
+    }
+  }
+
+  function arreterEnregistrement() {
+    clearTimeout(minuteur);
+    if (enregistreur && enregistre) {
+      enregistre = false;
+      enregistreur.stop();
+    }
+    corps.classList.remove('ecoute');
+  }
+
+  async function envoyerVoix() {
+    flux.getTracks().forEach(p => p.stop());
+    const type = enregistreur.mimeType || 'audio/mp4';
+    const audio = new Blob(morceaux, { type: type });
+    if (audio.size < 1500) {
+      reponse.textContent = `Je n'ai rien entendu, Sir.`;
+      return;
+    }
+    corps.classList.add('reflechit');
+    reponse.textContent = `Je traite votre message, Sir...`;
+    try {
+      const wav = await versWav(audio);
+      const base64 = await enBase64(wav);
+      corps.classList.remove('reflechit');
+      traiter('', base64);
+    } catch (e) {
+      corps.classList.remove('reflechit');
+      parler(`Je n'arrive pas à traiter votre voix, Sir. Écrivez-moi.`);
+    }
   }
 
   // ---------- Boutons ----------
@@ -208,8 +323,9 @@
   document.getElementById('boutonDemarrer').addEventListener('click', () => {
     document.getElementById('demarrer').style.display = 'none';
     parler(salutation());
+    setTimeout(obtenirCle, 2500);
   });
-  document.getElementById('reacteur').addEventListener('click', ecouter);
+  document.getElementById('reacteur').addEventListener('click', basculerMicro);
   document.getElementById('envoyer').addEventListener('click', () => traiter(champ.value));
   champ.addEventListener('keydown', (e) => { if (e.key === 'Enter') traiter(champ.value); });
 </script>
