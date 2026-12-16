@@ -7,67 +7,129 @@
 <meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'>
 <meta name='apple-mobile-web-app-title' content='JARVIS'>
 <title>JARVIS</title>
+<script src='https://accounts.google.com/gsi/client' async defer></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: radial-gradient(circle at 50% 30%, #031a2b 0%, #000 70%); color: #00e5ff; font-family: 'Courier New', monospace; min-height: 100vh; overflow-x: hidden; display: flex; flex-direction: column; align-items: center; padding: env(safe-area-inset-top) 16px calc(110px + env(safe-area-inset-bottom)); }
-  body::before { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,229,255,0.04) 0px, rgba(0,229,255,0.04) 1px, transparent 1px, transparent 3px); pointer-events: none; animation: flicker 4s infinite; }
-  @keyframes flicker { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
-
-  .titre { margin-top: 24px; letter-spacing: 8px; font-size: 14px; opacity: 0.8; text-shadow: 0 0 10px #00e5ff; }
-  .signature { margin-top: 6px; font-size: 11px; letter-spacing: 4px; opacity: 0.6; text-shadow: 0 0 8px #00e5ff; }
-
-  .reacteur { position: relative; width: 200px; height: 200px; margin: 20px 0; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .anneau { position: absolute; border-radius: 50%; border: 2px solid transparent; box-shadow: 0 0 20px rgba(0,229,255,0.5), inset 0 0 20px rgba(0,229,255,0.3); }
-  .a1 { width: 200px; height: 200px; border-top-color: #00e5ff; border-bottom-color: #00e5ff; animation: tourne 8s linear infinite; }
-  .a2 { width: 160px; height: 160px; border-left-color: #00e5ff; border-right-color: #00e5ff; animation: tourne 5s linear infinite reverse; }
-  .a3 { width: 120px; height: 120px; border-top-color: #7df9ff; animation: tourne 3s linear infinite; }
+  body { background: #050001; color: #ff3b55; font-family: 'Courier New', monospace; min-height: 100vh; overflow-x: hidden; display: flex; flex-direction: column; align-items: center; padding: env(safe-area-inset-top) 16px calc(110px + env(safe-area-inset-bottom)); }
+  .fond { position: fixed; inset: 0; background: radial-gradient(circle at 50% 35%, #2a0008 0%, #050001 70%); pointer-events: none; z-index: -1; }
+  body::before { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,31,61,0.05) 0px, rgba(255,31,61,0.05) 1px, transparent 1px, transparent 3px); pointer-events: none; z-index: 1; animation: flicker 3s infinite; }
+  @keyframes flicker { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
   @keyframes tourne { to { transform: rotate(360deg); } }
-  .coeur { width: 66px; height: 66px; border-radius: 50%; background: radial-gradient(circle, #e0ffff 0%, #00e5ff 40%, transparent 70%); box-shadow: 0 0 40px #00e5ff, 0 0 80px #00e5ff; animation: pulse 2s ease-in-out infinite; }
-  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.15); opacity: 1; } }
+  .titre { margin-top: 22px; letter-spacing: 8px; font-size: 14px; text-shadow: 0 0 12px #ff1f3d; }
+  .signature { margin-top: 5px; font-size: 11px; letter-spacing: 4px; opacity: 0.6; }
 
-  /* Jarvis parle : tout s'accélère */
-  .parle .a1 { animation-duration: 2s; }
-  .parle .a2 { animation-duration: 1.5s; }
-  .parle .a3 { animation-duration: 1s; }
-  .parle .coeur { animation-duration: 0.5s; }
-  /* Jarvis réfléchit */
-  .reflechit .a1 { animation-duration: 3s; }
-  .reflechit .a2 { animation-duration: 1.2s; }
-  .reflechit .coeur { animation-duration: 0.9s; }
-  /* Jarvis écoute : le coeur devient très clair */
-  .ecoute .coeur { background: radial-gradient(circle, #ffffff 0%, #7df9ff 45%, transparent 70%); animation-duration: 0.8s; }
-  .ecoute .anneau { box-shadow: 0 0 35px rgba(125,249,255,0.9), inset 0 0 25px rgba(125,249,255,0.5); }
+  /* L'hologramme */
+  .scene { position: relative; width: 280px; height: 290px; margin-top: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: flotte 5s ease-in-out infinite; }
+  @keyframes flotte { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .anneaux { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .anneaux circle { fill: none; stroke: #ff1f3d; transform-box: fill-box; transform-origin: center; }
+  .r1 { stroke-opacity: 0.5; stroke-dasharray: 2 10; animation: tourne 30s linear infinite; }
+  .r2 { stroke-opacity: 0.7; stroke-width: 2; stroke-dasharray: 40 12 4 12; animation: tourne 18s linear infinite reverse; }
+  .r3 { stroke-opacity: 0.5; stroke-dasharray: 1 6; animation: tourne 10s linear infinite; }
+  .reflechit .r1 { animation-duration: 6s; }
+  .reflechit .r2 { animation-duration: 3s; }
+  .reflechit .r3 { animation-duration: 2s; }
+  .ecoute .anneaux circle { stroke: #ff8a99; }
+  .cone { position: absolute; left: 45px; bottom: 10px; width: 190px; height: 190px; background: linear-gradient(to top, rgba(255,31,61,0.28), transparent); clip-path: polygon(30% 100%, 70% 100%, 100% 0, 0 0); }
+  .socle { position: absolute; left: 60px; bottom: 4px; width: 160px; height: 16px; border-radius: 50%; background: radial-gradient(ellipse, #ff1f3d, transparent 70%); box-shadow: 0 0 25px #ff1f3d; }
+  .tete { position: absolute; left: 45px; top: 8px; width: 190px; animation: holo 5s infinite; filter: drop-shadow(0 0 8px #ff1f3d); }
+  @keyframes holo { 0%,47%,100% { opacity: 0.95; } 50% { opacity: 0.45; } 53% { opacity: 1; } }
+  .trait * { fill: none; stroke: #ff1f3d; stroke-width: 1.4; stroke-linejoin: round; }
+  .trait .crane { fill: rgba(255,31,61,0.07); stroke-width: 2.2; }
+  .grille path { stroke-opacity: 0.25; stroke-width: 0.7; }
+  .oeil { fill: #ff1f3d; stroke: #ffb3bd; stroke-width: 0.8; transform-box: fill-box; transform-origin: center; transition: transform 0.4s; animation: clign 5s infinite; filter: drop-shadow(0 0 5px #ff1f3d); }
+  @keyframes clign { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+  .ecoute .oeil { transform: scale(1.3); animation: none; }
+  .reflechit .oeil { transform: scaleY(0.3) scaleX(1.15); animation: none; }
+  .parle .oeil { filter: drop-shadow(0 0 10px #ff1f3d) brightness(1.4); }
+  .bouche, .sourire { fill: none; stroke: #ff1f3d; stroke-width: 2; stroke-linecap: round; transition: opacity 0.3s; }
+  .sourire, .barres { opacity: 0; transition: opacity 0.3s; }
+  .barres rect { fill: #ff1f3d; transform-box: fill-box; transform-origin: center; animation: barre 0.35s ease-in-out infinite alternate; }
+  @keyframes barre { from { transform: scaleY(0.2); } to { transform: scaleY(1.6); } }
+  .reflechit .bouche, .parle .bouche { opacity: 0; }
+  .reflechit .sourire { opacity: 1; }
+  .parle .barres { opacity: 1; }
+  .veines path { fill: none; stroke: #ff5468; stroke-width: 1.6; stroke-dasharray: 120; stroke-dashoffset: 120; }
+  .reflechit .veines path { animation: veine 1.1s linear infinite; }
+  @keyframes veine { to { stroke-dashoffset: 0; } }
+  .balayage { fill: rgba(255,120,140,0.18); animation: balaye 3.2s linear infinite; }
+  @keyframes balaye { from { transform: translateY(-30px); } to { transform: translateY(240px); } }
+  .reflechit .tete { animation: glitch 0.5s steps(2) infinite; }
+  @keyframes glitch { 0% { transform: translate(0,0); filter: drop-shadow(3px 0 #ff0000) drop-shadow(-3px 0 #60000c); } 25% { transform: translate(-4px,1px) skewX(5deg); } 50% { transform: translate(3px,-2px); filter: drop-shadow(-3px 0 #ff0000) drop-shadow(3px 0 #60000c); } 75% { transform: translate(-2px,0) skewX(-4deg); opacity: 0.6; } 100% { transform: translate(0,0); } }
+  .alerte { position: fixed; inset: 0; pointer-events: none; z-index: 0; box-shadow: inset 0 0 120px rgba(255,0,30,0); }
+  .reflechit .alerte { animation: pulseAlerte 0.9s ease-in-out infinite alternate; }
+  @keyframes pulseAlerte { to { box-shadow: inset 0 0 140px rgba(255,0,30,0.55); } }
+  .particules { position: absolute; inset: 0; pointer-events: none; }
+  .particules span { position: absolute; bottom: 24px; width: 2px; height: 2px; background: #ff6478; border-radius: 50%; opacity: 0; animation: monte linear infinite; }
+  @keyframes monte { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-230px); } }
 
-  #heure { font-size: 48px; font-weight: bold; text-shadow: 0 0 15px #00e5ff, 0 0 30px #00e5ff; letter-spacing: 4px; }
-  #date { margin-top: 6px; font-size: 15px; opacity: 0.8; text-transform: uppercase; letter-spacing: 3px; }
-  .salut { margin-top: 14px; font-size: 14px; text-align: center; opacity: 0.9; min-height: 42px; letter-spacing: 1px; padding: 0 8px; }
-
-  .panneaux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 420px; margin-top: 18px; }
-  .panneau { background: rgba(0,229,255,0.07); border: 1px solid rgba(0,229,255,0.4); border-radius: 14px; padding: 14px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 0 18px rgba(0,229,255,0.2), inset 0 0 12px rgba(0,229,255,0.08); }
-  .panneau h3 { font-size: 11px; letter-spacing: 3px; opacity: 0.7; margin-bottom: 8px; }
-  .panneau p { font-size: 18px; text-shadow: 0 0 8px #00e5ff; }
+  #heure { font-size: 40px; font-weight: bold; text-shadow: 0 0 14px #ff1f3d; letter-spacing: 4px; margin-top: 6px; }
+  #date { margin-top: 4px; font-size: 13px; opacity: 0.8; text-transform: uppercase; letter-spacing: 3px; }
+  .salut { margin-top: 12px; font-size: 14px; text-align: center; min-height: 42px; letter-spacing: 1px; padding: 0 8px; color: #ff6478; position: relative; z-index: 2; }
+  .panneaux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 420px; margin-top: 12px; position: relative; z-index: 2; }
+  .panneau { background: rgba(255,31,61,0.07); border: 1px solid rgba(255,31,61,0.45); border-radius: 12px; padding: 12px; box-shadow: 0 0 16px rgba(255,31,61,0.18), inset 0 0 10px rgba(255,31,61,0.08); }
+  .panneau h3 { font-size: 10px; letter-spacing: 3px; opacity: 0.7; margin-bottom: 6px; }
+  .panneau p { font-size: 16px; text-shadow: 0 0 8px #ff1f3d; }
+  .panneau small, .panneau small a { font-size: 8px; opacity: 0.5; color: inherit; }
 
   .barre { position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 452px; margin: 0 auto; padding: 0 16px; display: flex; gap: 8px; z-index: 5; }
-  .barre input { flex: 1; min-width: 0; background: rgba(0,229,255,0.07); border: 1px solid rgba(0,229,255,0.4); border-radius: 12px; padding: 12px 14px; color: #00e5ff; font-family: inherit; font-size: 16px; outline: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-  .barre input::placeholder { color: rgba(0,229,255,0.45); }
-  .barre button { width: 50px; background: rgba(0,229,255,0.12); border: 1px solid rgba(0,229,255,0.5); border-radius: 12px; color: #00e5ff; font-size: 18px; box-shadow: 0 0 12px rgba(0,229,255,0.3); }
-
-  #demarrer { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; }
-  #demarrer button { font-family: inherit; color: #00e5ff; background: rgba(0,229,255,0.1); border: 1px solid #00e5ff; border-radius: 14px; padding: 18px 30px; font-size: 16px; letter-spacing: 4px; box-shadow: 0 0 25px rgba(0,229,255,0.5); }
+  .barre input { flex: 1; min-width: 0; background: rgba(255,31,61,0.07); border: 1px solid rgba(255,31,61,0.5); border-radius: 12px; padding: 12px 14px; color: #ff3b55; font-family: inherit; font-size: 16px; outline: none; }
+  .barre input::placeholder { color: rgba(255,59,85,0.45); }
+  .barre button { width: 50px; background: rgba(255,31,61,0.15); border: 1px solid rgba(255,31,61,0.6); border-radius: 12px; color: #ff3b55; font-size: 18px; box-shadow: 0 0 12px rgba(255,31,61,0.3); }
+  #demarrer { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,0.92); display: flex; align-items: center; justify-content: center; }
+  #demarrer button { font-family: inherit; color: #ff3b55; background: rgba(255,31,61,0.1); border: 1px solid #ff1f3d; border-radius: 14px; padding: 18px 30px; font-size: 16px; letter-spacing: 4px; box-shadow: 0 0 25px rgba(255,31,61,0.5); }
 </style>
 </head>
 <body>
-
+  <div class='fond'></div>
+  <div class='alerte'></div>
   <div id='demarrer'><button id='boutonDemarrer'>ACTIVER JARVIS</button></div>
 
   <div class='titre'>J.A.R.V.I.S</div>
   <div class='signature'>by Vendetta</div>
 
-  <div class='reacteur' id='reacteur'>
-    <div class='anneau a1'></div>
-    <div class='anneau a2'></div>
-    <div class='anneau a3'></div>
-    <div class='coeur'></div>
+  <div class='scene' id='holo'>
+    <div class='particules' id='particules'></div>
+    <div class='cone'></div>
+    <div class='socle'></div>
+    <svg class='anneaux' viewBox='0 0 280 290'>
+      <circle class='r1' cx='140' cy='140' r='134'/>
+      <circle class='r2' cx='140' cy='140' r='116'/>
+      <circle class='r3' cx='140' cy='140' r='98'/>
+    </svg>
+    <svg class='tete' viewBox='0 0 200 240'>
+      <defs><clipPath id='cp'><polygon points='100,14 150,36 168,86 160,150 134,200 100,226 66,200 40,150 32,86 50,36'/></clipPath></defs>
+      <g class='trait'>
+        <polygon class='crane' points='100,14 150,36 168,86 160,150 134,200 100,226 66,200 40,150 32,86 50,36'/>
+        <polygon points='50,36 26,4 60,22'/>
+        <polygon points='150,36 174,4 140,22'/>
+        <g class='grille' clip-path='url(#cp)'>
+          <path d='M0 50H200M0 75H200M0 100H200M0 125H200M0 150H200M0 175H200M0 200H200M70 0V240M100 0V240M130 0V240'/>
+        </g>
+        <path d='M54,76 L92,88 M146,76 L108,88'/>
+        <path d='M100,112 L92,150 L108,150 Z'/>
+        <path d='M44,120 L78,164 M156,120 L122,164'/>
+      </g>
+      <polygon class='oeil' points='52,96 92,102 84,116 54,108'/>
+      <polygon class='oeil' points='148,96 108,102 116,116 146,108'/>
+      <path class='bouche' d='M72,178 Q100,184 128,178'/>
+      <path class='sourire' d='M64,170 Q100,208 136,170 M78,186 V175 M92,196 V178 M108,196 V178 M122,186 V175'/>
+      <g class='barres'>
+        <rect x='70' y='172' width='6' height='14' style='animation-delay:0s'/>
+        <rect x='80' y='172' width='6' height='14' style='animation-delay:.1s'/>
+        <rect x='90' y='172' width='6' height='14' style='animation-delay:.2s'/>
+        <rect x='100' y='172' width='6' height='14' style='animation-delay:.05s'/>
+        <rect x='110' y='172' width='6' height='14' style='animation-delay:.15s'/>
+        <rect x='120' y='172' width='6' height='14' style='animation-delay:.25s'/>
+        <rect x='130' y='172' width='6' height='14' style='animation-delay:.12s'/>
+      </g>
+      <g class='veines'>
+        <path d='M60,106 L46,126 L56,140 L40,166'/>
+        <path d='M140,106 L154,126 L144,140 L160,166'/>
+        <path d='M100,26 L90,48 L106,62 L96,88'/>
+      </g>
+      <rect class='balayage' x='0' y='0' width='200' height='30' clip-path='url(#cp)'/>
+    </svg>
   </div>
 
   <div id='heure'>--:--</div>
@@ -76,19 +138,22 @@
 
   <div class='panneaux'>
     <div class='panneau'><h3>SYSTÈME</h3><p>EN LIGNE</p></div>
-    <div class='panneau'><h3>ÉNERGIE</h3><p>100 %</p></div>
-    <div class='panneau'><h3>MAILS</h3><p>bientôt</p></div>
-    <div class='panneau'><h3>MÉTÉO</h3><p>bientôt</p></div>
+    <div class='panneau'><h3>MÉTÉO</h3><p id='meteo'>...</p><small><a href='https://open-meteo.com'>Open-Meteo.com</a></small></div>
+    <div class='panneau' id='panMails' style='cursor:pointer'><h3>MAILS</h3><p id='mails'>Connecter Gmail</p></div>
+    <div class='panneau'><h3>BOURSE</h3><p>bientôt</p></div>
   </div>
 
   <div class='barre'>
-    <input id='champ' type='text' placeholder='Écris, ou touche le réacteur' autocomplete='off' autocorrect='off' autocapitalize='off'>
+    <input id='champ' type='text' placeholder='Écris, ou touche l hologramme' autocomplete='off' autocorrect='off' autocapitalize='off'>
     <button id='envoyer'>➤</button>
   </div>
 
 <script>
-  // ---------- RÉGLAGE ----------
   const MODELE = 'gemini-3.5-flash-lite';
+  const corps = document.body;
+  const reponse = document.getElementById('salut');
+  const champ = document.getElementById('champ');
+  let meteo = '';
 
   // ---------- Horloge ----------
   function majHorloge() {
@@ -99,11 +164,17 @@
   majHorloge();
   setInterval(majHorloge, 1000);
 
-  const corps = document.body;
-  const reponse = document.getElementById('salut');
-  const champ = document.getElementById('champ');
+  // ---------- Particules rouges ----------
+  const zone = document.getElementById('particules');
+  for (let i = 0; i < 20; i++) {
+    const s = document.createElement('span');
+    s.style.left = (10 + Math.random() * 80) + '%';
+    s.style.animationDuration = (3 + Math.random() * 4) + 's';
+    s.style.animationDelay = (Math.random() * 5) + 's';
+    zone.appendChild(s);
+  }
 
-  // ---------- La clé Gemini (gardée sur ton iPhone, jamais dans le code) ----------
+  // ---------- La clé Gemini (gardée sur ton iPhone) ----------
   function obtenirCle() {
     let cle = null;
     try { cle = localStorage.getItem('cleGemini'); } catch (e) {}
@@ -117,6 +188,33 @@
     return cle || null;
   }
 
+  // ---------- La météo (Open-Meteo, gratuit) ----------
+  function libelle(c) {
+    if (c === 0) return 'Ciel dégagé';
+    if (c <= 2) return 'Peu nuageux';
+    if (c === 3) return 'Couvert';
+    if (c === 45 || c === 48) return 'Brouillard';
+    if (c >= 51 && c <= 57) return 'Bruine';
+    if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return 'Pluie';
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'Neige';
+    if (c >= 95) return 'Orage';
+    return 'Variable';
+  }
+  function chargerMeteo() {
+    const el = document.getElementById('meteo');
+    if (!navigator.geolocation) { el.textContent = 'indisponible'; return; }
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      try {
+        const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + pos.coords.latitude + '&longitude=' + pos.coords.longitude + '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1';
+        const d = await (await fetch(u)).json();
+        const t = Math.round(d.current.temperature_2m);
+        const l = libelle(d.current.weather_code);
+        el.textContent = t + '° ' + l;
+        meteo = `Météo actuelle chez l'utilisateur : ${t} degrés, ${l}. Aujourd'hui : minimum ${Math.round(d.daily.temperature_2m_min[0])}, maximum ${Math.round(d.daily.temperature_2m_max[0])}, risque de pluie ${d.daily.precipitation_probability_max[0]} %.`;
+      } catch (e) { el.textContent = 'indisponible'; }
+    }, () => { el.textContent = 'position refusée'; }, { timeout: 10000 });
+  }
+
   // ---------- La voix de Jarvis ----------
   let voixFr = null;
   function choisirVoix() {
@@ -127,7 +225,6 @@
     choisirVoix();
     window.speechSynthesis.onvoiceschanged = choisirVoix;
   }
-
   function parler(texte) {
     reponse.textContent = texte;
     if (!('speechSynthesis' in window)) return;
@@ -135,14 +232,13 @@
     const p = new SpeechSynthesisUtterance(texte);
     p.lang = 'fr-FR';
     if (voixFr) p.voice = voixFr;
-    p.rate = 0.95;
-    p.pitch = 0.8;
+    p.rate = 0.88;
+    p.pitch = 0.5;
     p.onstart = () => corps.classList.add('parle');
     p.onend = () => corps.classList.remove('parle');
     p.onerror = () => corps.classList.remove('parle');
     window.speechSynthesis.speak(p);
   }
-
   function salutation() {
     const h = new Date().getHours();
     return ((h < 5 || h >= 18) ? `Bonsoir` : `Bonjour`) + `, Sir. Tous les systèmes sont en ligne.`;
@@ -157,8 +253,6 @@
       lecteur.readAsDataURL(blob);
     });
   }
-
-  // Transforme l'enregistrement de l'iPhone en fichier WAV (format compris par Gemini)
   async function versWav(blob) {
     const brut = await blob.arrayBuffer();
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -197,53 +291,61 @@
 
   // ---------- Le cerveau (Gemini) ----------
   let historique = [];
-
   async function demanderAuCerveau(texte, audioBase64) {
     const cle = obtenirCle();
     if (!cle) return { reponse: `Il me faut votre clé Gemini pour réfléchir, Sir.` };
     const maintenant = new Date().toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' });
-    const consigne = `Tu es J.A.R.V.I.S., l'assistant personnel holographique de l'utilisateur, créé par Vendetta. Tu parles uniquement français et tu l'appelles toujours « Sir ». Tu réponds en une à trois phrases courtes, sans liste, sans markdown, sans émojis, avec un ton élégant et un peu d'humour britannique, comme dans Iron Man. Date et heure actuelles : ${maintenant}. Réponds uniquement avec un objet JSON ayant deux champs : transcription (ce que dit ou écrit l'utilisateur, mot pour mot) et reponse (ta réponse parlée).`;
+    const consigne = `Tu es J.A.R.V.I.S., l'assistant personnel holographique de l'utilisateur, créé par Vendetta. Tu parles uniquement français et tu l'appelles toujours « Sir ». Tu réponds en une à trois phrases courtes, sans liste, sans markdown, sans émojis. Ton ton est élégant, sombre et un brin menaçant, avec l'ironie d'un grand méchant de film, mais tu restes toujours loyal et serviable envers lui. Date et heure actuelles : ${maintenant}. ${meteo} Réponds uniquement avec un objet JSON ayant trois champs : transcription (ce que dit ou écrit l'utilisateur, mot pour mot) reponse (ta réponse parlée) et action (le mot mails si l'utilisateur demande à lire ou consulter ses mails, sinon vide).`;
     const message = audioBase64
       ? [{ inlineData: { mimeType: 'audio/wav', data: audioBase64 } }, { text: `Voici mon message vocal.` }]
       : [{ text: texte }];
+    const corpsRequete = JSON.stringify({
+      systemInstruction: { parts: [{ text: consigne }] },
+      contents: [...historique, { role: 'user', parts: message }],
+      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 800 }
+    });
     try {
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODELE + ':generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cle },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: consigne }] },
-          contents: [...historique, { role: 'user', parts: message }],
-          generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 800 }
-        })
-      });
-      const donnees = await r.json();
+      let r, donnees;
+      for (let essai = 0; essai < 3; essai++) {
+        r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODELE + ':generateContent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cle },
+          body: corpsRequete
+        });
+        donnees = await r.json();
+        if (![429, 500, 503, 504].includes(r.status)) break;
+        await new Promise(ok => setTimeout(ok, 1500 * (essai + 1)));
+      }
       if (donnees.error) {
         const msg = donnees.error.message || '';
         if (msg.toLowerCase().includes('api key')) {
           try { localStorage.removeItem('cleGemini'); } catch (e) {}
           return { reponse: `Votre clé Gemini est refusée, Sir. Je vous la redemanderai.` };
         }
-        throw new Error(msg);
+        throw new Error('HTTP ' + r.status + ' ' + msg);
       }
       const brut = donnees.candidates[0].content.parts.map(p => p.text || '').join('');
       let transcription = texte || '';
       let rep = brut;
+      let action = '';
       try {
         const j = JSON.parse(brut);
         transcription = j.transcription || transcription;
         rep = j.reponse || brut;
+        action = j.action || '';
       } catch (e) {}
       rep = rep.replace(/[*#_]/g, '').trim();
       if (!rep) throw new Error('réponse vide');
       historique.push({ role: 'user', parts: [{ text: transcription || '(message vocal)' }] });
       historique.push({ role: 'model', parts: [{ text: rep }] });
       historique = historique.slice(-8);
-      return { reponse: rep };
+      return { reponse: rep, action: action };
     } catch (e) {
       return { reponse: `Je n'arrive pas à joindre mon cerveau, Sir.`, detail: String(e.message || e).slice(0, 150) };
     }
   }
 
+  const phrases = [`Analyse de vos faiblesses...`, `Les ténèbres réfléchissent...`, `Consultation des abysses...`, `Votre requête sera... examinée, Sir.`];
   async function traiter(texte, audioBase64) {
     if (!audioBase64) {
       texte = (texte || '').trim();
@@ -251,14 +353,18 @@
       champ.value = '';
     }
     corps.classList.add('reflechit');
-    reponse.textContent = `Je réfléchis, Sir...`;
+    let n = 0;
+    reponse.textContent = phrases[0];
+    const iv = setInterval(() => { n = (n + 1) % phrases.length; reponse.textContent = phrases[n]; }, 1400);
     const res = await demanderAuCerveau(texte, audioBase64);
+    clearInterval(iv);
     corps.classList.remove('reflechit');
+    if (res.action === 'mails') { lireMails(); return; }
     parler(res.reponse);
     if (res.detail) reponse.textContent = res.reponse + ' [' + res.detail + ']';
   }
 
-  // ---------- Le micro (enregistre puis envoie à Gemini) ----------
+  // ---------- Le micro ----------
   let enregistreur = null;
   let morceaux = [];
   let flux = null;
@@ -281,13 +387,12 @@
       enregistreur.start();
       enregistre = true;
       corps.classList.add('ecoute');
-      reponse.textContent = `Je vous écoute, Sir... Touchez à nouveau le réacteur pour envoyer.`;
+      reponse.textContent = `Je vous écoute, Sir... Touchez à nouveau l'hologramme pour envoyer.`;
       minuteur = setTimeout(arreterEnregistrement, 20000);
     } catch (e) {
       parler(`Je n'ai pas accès au micro, Sir. Vérifiez l'autorisation, ou écrivez-moi.`);
     }
   }
-
   function arreterEnregistrement() {
     clearTimeout(minuteur);
     if (enregistreur && enregistre) {
@@ -296,7 +401,6 @@
     }
     corps.classList.remove('ecoute');
   }
-
   async function envoyerVoix() {
     flux.getTracks().forEach(p => p.stop());
     const type = enregistreur.mimeType || 'audio/mp4';
@@ -318,14 +422,59 @@
     }
   }
 
+  // ---------- Gmail (lecture seule, les mails restent sur ton iPhone) ----------
+  const CLIENT_ID_GOOGLE = 'COLLE_ICI_TON_ID_CLIENT';
+  let jetonGmail = null;
+  function connecterGmail() {
+    if (jetonGmail) { lireMails(); return; }
+    if (CLIENT_ID_GOOGLE.includes('COLLE_ICI')) { parler(`Il me manque l'identifiant Google pour accéder à vos mails, Sir.`); return; }
+    if (!window.google || !google.accounts) { parler(`La connexion Google n'est pas encore chargée, Sir. Réessayez dans un instant.`); return; }
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID_GOOGLE,
+      scope: 'https://www.googleapis.com/auth/gmail.readonly',
+      callback: (rep) => {
+        if (rep && rep.access_token) { jetonGmail = rep.access_token; lireMails(); }
+        else { parler(`La connexion à Gmail a échoué, Sir.`); }
+      }
+    });
+    client.requestAccessToken();
+  }
+  async function lireMails() {
+    if (!jetonGmail) { parler(`Touchez le panneau MAILS pour vous connecter à Gmail, Sir.`); return; }
+    const entetes = { Authorization: 'Bearer ' + jetonGmail };
+    const base = 'https://gmail.googleapis.com/gmail/v1/users/me/';
+    try {
+      const rl = await fetch(base + 'labels/INBOX', { headers: entetes });
+      if (rl.status === 401) {
+        jetonGmail = null;
+        document.getElementById('mails').textContent = 'Reconnecter';
+        parler(`Ma session Gmail a expiré, Sir. Touchez le panneau MAILS.`);
+        return;
+      }
+      const total = (await rl.json()).messagesUnread || 0;
+      document.getElementById('mails').textContent = total + ' non lus';
+      if (!total) { parler(`Aucun nouveau mail, Sir.`); return; }
+      const liste = await (await fetch(base + 'messages?maxResults=5&q=' + encodeURIComponent('is:unread in:inbox'), { headers: entetes })).json();
+      const lignes = [];
+      for (const msg of (liste.messages || [])) {
+        const m = await (await fetch(base + 'messages/' + msg.id + '?format=metadata&metadataHeaders=From&metadataHeaders=Subject', { headers: entetes })).json();
+        const h = (nom) => ((m.payload.headers.find(x => x.name === nom) || {}).value || '');
+        lignes.push(h('From').split('<')[0].trim() + ' : ' + h('Subject'));
+      }
+      parler(`Vous avez ${total} mail${total > 1 ? 's' : ''} non lu${total > 1 ? 's' : ''}, Sir. Les plus récents : ` + lignes.join('. ') + '.');
+    } catch (e) { parler(`Je n'arrive pas à lire vos mails, Sir.`); }
+  }
+
   // ---------- Boutons ----------
   reponse.textContent = salutation();
   document.getElementById('boutonDemarrer').addEventListener('click', () => {
     document.getElementById('demarrer').style.display = 'none';
     parler(salutation());
-    setTimeout(obtenirCle, 2500);
+    setTimeout(() => { obtenirCle(); chargerMeteo(); }, 2500);
+    setInterval(chargerMeteo, 1800000);
   });
-  document.getElementById('reacteur').addEventListener('click', basculerMicro);
+  document.getElementById('holo').addEventListener('click', basculerMicro);
+  document.getElementById('panMails').addEventListener('click', connecterGmail);
   document.getElementById('envoyer').addEventListener('click', () => traiter(champ.value));
   champ.addEventListener('keydown', (e) => { if (e.key === 'Enter') traiter(champ.value); });
 </script>
